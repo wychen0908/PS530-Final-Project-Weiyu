@@ -1,0 +1,236 @@
+---
+title: "Does Chinese investment presence predict Japanese and Korean location choice?"
+subtitle: "A Replication and Inference Audit of Park (2026)"
+author: "Wei-Yu Chen"
+fontsize: 11pt
+geometry: margin=1.5in
+format:
+  html:
+    embed-resources: true
+    toc: true
+  pdf:
+    pdf-engine: xelatex
+    keep-tex: true
+    include-in-header:
+      text: |
+        \usepackage{fvextra}
+        \RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,breakanywhere,fontsize=\normalsize}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(readr);library(dplyr);library(knitr)
+options(knitr.kable.NA="Unavailable")
+a<-readRDS('output/analysis.rds')
+tab<-a$tab
+fmt<-function(x,d=2)formatC(x,format='f',digits=d)
+ct<-read_csv('output/period_change.csv',show_col_types=FALSE)
+```
+
+**Abstract.** Park (2026) argues that geopolitical rivalry encouraged Japanese and Korean firms to avoid destinations with a strong Chinese investment presence after 2017. I reconstruct the Japanese/Korean comparison in Table 3 from independently assembled source files. I specify the enterprise identifier, investment denominator, candidate destinations, transformations, and historical information that the article leaves partly unresolved. The reconstruction contains 705 projects in 2014–2016 and 784 in 2017–2019, compared with Park's 1,319 and 1,308. A ten-percentage-point increase in Chinese project share corresponds to relative choice-odds multipliers of 0.71 and 1.12 in my reconstruction. The estimates therefore do not reproduce the reported strengthening of avoidance. Changing exposure timing and omitting prior investment do not restore that pattern in these data. A firm-level bootstrap assesses uncertainty under repeated firm portfolios, while a calibrated simulation evaluates the coverage of alternative confidence interval procedures. These results document a failure to reproduce Table 3 under explicit, defensible definitions; they do not isolate which undocumented choice explains the discrepancy or identify a causal effect of geopolitical rivalry.
+
+# 1. Why investment location matters for the argument
+
+Park's *Geopolitical rivalry and FDI location choice* studies whether Chinese, Japanese, and Korean investors increasingly chose different host economies during the first Trump administration. Agglomeration theory offers a reason to locate near existing investors: firms may share suppliers, workers, and knowledge. Park proposes an opposing mechanism: political and reputational exposure can make association with rival-country firms costly. The distinction matters because a destination's success in attracting one group need not attract another. Park connects this argument to 4,020 greenfield projects in manufacturing, R&D, and sales during 2014–2019. I examine the empirical comparison behind the Japanese/Korean part of this argument, while distinguishing an observed allocation pattern from a geopolitical causal mechanism (Park, 2026).
+
+# 2. The exact result I attempt to reconstruct
+
+The target is Table 3, columns 1 and 2: the coefficient on Chinese investment presence in Japanese and Korean project location choices. Park reports −0.025 with firm-cluster standard error 0.140 for 2014–2016 and −0.480 with standard error 0.153 for 2017–2019. I reproduce the conditional-choice architecture and stated covariates, then compare these numbers with estimates from explicit reconstructions. I do not claim to reproduce every activity-specific result or the Chinese-investor models. The original analysis files, exact country list, enterprise crosswalk, and variable transformations do not accompany	the published article. Consequently, matching its estimation command alone cannot establish numerical replication. My extension asks whether the apparent period contrast survives timing and adjustment choices, and whether uncertainty procedures behave as promised under a known choice process.
+
+# 3. What comparison the research design actually permits
+
+Park observes investment projects rather than assigning firms to destinations or randomly varying political exposure. Each project provides one chosen host, alongside candidate hosts that the researcher constructs. The informative comparison is between attributes of the chosen destination and those of alternatives available to that project. It is not a comparison between treated and untreated firms created by an experiment. Separate three-year windows avoid the unequal duration of entire presidential terms; omitting 2020 avoids mixing the comparison with the first pandemic year. However, 2017 separates many simultaneous changes. The design supplies no untreated geopolitical counterfactual, and a period coefficient cannot isolate tariffs, screening, exchange rates, sectoral changes, or other evolving conditions.
+
+Park keeps firms investing in both periods. This restriction helps compare established international investors across time and removes some entry/exit composition changes. It also selects firms using future investment behavior. A firm deterred from all later foreign investment disappears from the analysis. The resulting target concerns surviving investors' destination allocations, conditional on making a project, rather than the effect of rivalry on whether firms invest at all. The restriction cannot automatically remove selection bias. Grouping Japan and Korea adds another composition issue: different source-country and sector shares can move a pooled relationship even without changes within each group.
+
+The candidate set is part of the design. Park allows up to 81 potential hosts, of which 61 receive projects. The article does not enumerate the alternatives or explain all exclusions. I admit hosts with finite required covariates in each project year, exclude the investor's home country, and retain a project only if its actual host remains available. This makes the estimated probabilities conditional on the available-data set. Missing macroeconomic data are not evidence that a country was economically infeasible. Excluding a host changes both the denominator of every remaining choice probability and which projects enter the study. These consequences prevent treating missingness as merely a software issue.
+
+Lastly, contemporary Chinese share and focal investment decisions can respond to the same destination-year shock. The focal Japanese/Korean project also contributes to the denominator of the contemporary share. A lag removes this particular contemporaneous feedback but not persistent common causes. Neither the original design nor my reconstruction warrants interpreting the estimated slope as the change caused by intervening on Chinese investment.
+
+# 4. From the theory to a fully specified calculation
+
+Let $n$ index projects, $f(n)$ investing companies, $t(n)$ years, and $j\in C_n$ candidate hosts. Let $Y_{nj}=1$ only for the chosen host. In period $r$, the model is
+
+$$
+p_{nj,r}=\frac{\exp(V_{nj,r})}{\sum_{k\in C_n}\exp(V_{nk,r})},\qquad
+\ell_r=\sum_{n\in r}\sum_{j\in C_n}Y_{nj}\log p_{nj,r},
+$$
+
+$$
+\begin{aligned}
+V_{nj,r}={}&\beta_{S,r} S_{jt}+\beta_{G,r}\log GDP_{jt}
++\beta_{I,r}\log Income_{jt}+\beta_{g,r}Growth_{jt}\\
+&+\beta_{P,r}\log Patents_{jt}+\beta_{R,r}\log RD_{jt}
++\beta_{L,r}\log Legal_{jt}\\
+&+\beta_{K,r}KAOPEN_{jt}+\beta_{D,r}\log Distance_{source(n),j}
++\beta_{H,r}History_{nj}.
+\end{aligned}
+$$
+
+All covariates use the project year except the explicitly historical indicator. A project-specific intercept cancels from the numerator and denominator, so the model does not identify an ordinary intercept. Growth and R&D use percentage units from WDI before any logarithm. The log of R&D's percentage share can be negative without implying negative R&D spending.
+
+**Exposure and functional form.** I define $S_{jt}$ as the number of Chinese-origin foreign projects divided by all foreign projects in host $j$ and year $t$, using every activity and source country in	the fDi Markets dataset. I count projects, not capital expenditure or jobs. A missing denominator remains missing; it never becomes zero. I use the fraction between zero and one. Park defines Chinese FDI as a share, but the descriptive statistics reported in his Table 1 differ from those in my reconstructed sample. The discrepancy may reflect differences in data construction or sample composition. I therefore interpret differences in coefficient magnitudes cautiously. Changing a fraction to percentage units would divide its coefficient by 100 without changing fitted probabilities; it could not by itself reverse a slope.
+
+The article's GDP, income, patents, R&D, institutional, and distance summaries suggest logarithmic transformations but the text does not explicitly specify them. I choose natural logs for those positive quantities because a proportional comparison is substantively more interpretable than a one-dollar GDP difference. This remains a reconstruction choice, not a verified original instruction. I exclude zero or missing values needed by the logs rather than adding an arbitrary constant. This reduces coverage, particularly for low patent counts and sparse R&D reporting. I retain raw KAOPEN because it legitimately contains negative values. Taking its logarithm would discard restricted economies or require an undocumented shift. The Chinn–Ito documentation (Chinn and Ito, 2006) distinguishes raw KAOPEN from its zero-to-one normalization and notes revision across releases.
+
+**Why each adjustment changes the comparison.** GDP distinguishes destinations with larger markets, which may attract both Chinese and Japanese/Korean projects. Income distinguishes purchasing power and a rough wage proxy; the same variable cannot separately identify consumer demand and labor cost. Growth distinguishes expanding markets. Patents and R&D expenditure distinguish technological resources that may attract both investor groups. I use OECD PCT applications (OECD) by inventor residence and priority year, not the sum of USPTO, EPO, and PCT series: summing offices could count the same invention repeatedly. Park does not identify the patent authority. The Fraser Area 2 index (Fraser Institute) with its gender adjustment represents legal institutions and property rights, rather than a direct measurement of every institutional mechanism. KAOPEN distinguishes formal cross-border financial restrictions. Capital-to-capital distance (Mayer and Zignago, 2011) captures travel and coordination costs that differ by source country. Earlier investment captures familiarity and existing networks.
+
+Together these terms compare destinations with similar values along those measured dimensions through an additive utility index. They do not create actual matched pairs. Highly correlated market and technology variables can force comparisons that few observed countries support. I therefore interpret their coefficients as partial summaries, not independent policy effects. Institutions or investment history could also lie on pathways from earlier geopolitical conditions to current investment. Including them changes the substantive question toward an association beyond those pathways. Omitting history provides a useful sensitivity comparison, but neither specification automatically estimates a total causal effect.
+
+**Prior history without using the outcome as a predictor.** I identify a company by its exact investing-company name plus source country. I search all its recorded foreign activities from 2003 onward and code history as one only when the first project in that destination occurred in an earlier calendar month. The Month column lacks 790 values in 2006–2007; Project Date explicitly supplies February for those records, so I recover those months before constructing history. This uses recorded information rather than imputing dates from later behavior. Projects in the same month do not establish an order because the file lacks days. A zero means no earlier recorded project under that identifier, not proof that the firm never operated there. Name changes, subsidiaries, and pre-2003 investments can produce false zeros. Using the eventual presence of a firm, including the focal project, would leak outcome information into this variable; I never use that construction.
+
+**What would justify the likelihood?** One scientific story is that firms compare expected net utilities, with additive unobserved destination shocks that follow independent, equal-scale type-I extreme-value distributions. This generates the softmax probability above. It imposes independence of irrelevant alternatives: changing a third destination does not change the modeled odds between two unchanged destinations. Shared regional supply chains and firm strategies make that assumption doubtful. I use the model to reconstruct Park's working description, not because binary outcomes compel logit. Within each project, alternatives are mutually exclusive and never independent Bernoulli observations. Across projects, firm dependence makes the product a working likelihood rather than a defensible joint likelihood. Firm-cluster uncertainty addresses one dependence dimension but cannot repair a wrong choice set or functional form.
+
+I maximize the conditional likelihood using the `clogit()` function in the R package survival (Therneau, 2026). Each project has one chosen alternative, so Efron, Breslow, and exact tie calculations yield the same unweighted conditional likelihood. I retain both model-based and firm-cluster uncertainty and check that every retained project has exactly one chosen host.
+
+# 5. What uncertainty refers to
+
+Park (2026) reports firm-clustered standard errors and p-values for the conditional logit estimates in Table 3. His objective is to understand whether Japanese and Korean firms became more reluctant to invest in destinations with a strong Chinese investment presence during the Trump period. Since the investment decisions recorded in the database are already observed, I interpret his target of inference as the underlying location-choice process that generates these decisions.
+
+However, Park does not explicitly define a target population or describe a probability sampling mechanism. The fDi Markets database (Financial Times) records announced greenfield investments, and Park restricts his sample to firms that invested abroad in both periods. His analysis therefore concerns destination choices conditional on undertaking foreign investment and remaining active across both periods. The results do not necessarily generalize to all Japanese and Korean firms, firms that stopped investing abroad, or investments through mergers and acquisitions. The research design also does not isolate the causal effect of geopolitical rivalry from other changes between the two periods.
+
+For my reconstruction, I interpret statistical uncertainty in terms of hypothetical repetitions of firms' investment portfolios under similar economic and geopolitical conditions during 2014–2019. The inverse-Hessian standard errors rely on a correctly specified likelihood and independence across projects. Firm-clustered standard errors allow dependence among projects undertaken by the same investing company but require sufficiently many independent firms, finite score variability, and no dominant cluster for the normal approximation. Shared parent companies and common host-year shocks remain potential sources of dependence across firms.
+
+I also conduct a firm-level bootstrap with 199 replications, sampling firms with replacement and retaining all their projects and destination alternatives across both periods. This approach approximates a hypothetical population of exchangeable firm investment portfolios while preserving the observed within-firm and cross-period dependence. It does not reproduce a known sampling design or account for uncertainty arising from alternative data definitions, choice-set construction, or database coverage. The limited number of bootstrap replications also introduces Monte Carlo uncertainty.
+
+These assumptions motivate the simulation in Sections 9 and 10, where I examine whether model-based and firm-clustered confidence intervals achieve their nominal coverage under independent and dependent investment choices.
+
+# 6. What enters the reconstructed sample
+
+The file contains 234,132 project rows for 2003–2020. I preserve raw rows, assign their row positions as traceable project identifiers, and do not merge transactions merely because company, month, and destination agree. The audit detects 971 completely identical raw rows but no unique external project ID. The primary analysis retains them: deleting them would assume that identical records necessarily represent export errors rather than distinct projects. This ambiguity remains a limitation requiring record-level verification.
+
+I restrict focal observations to 2014–2019, the three stated activities, and Chinese, Japanese, or South Korean source countries. Exact investing-company identifiers appearing in both periods yield 2,570 projects: 740 Chinese, 1,446 Japanese, and 384 Korean. For Table 3 this gives 1,830 Japanese/Korean projects before the full covariate and destination restrictions. Choosing source plus parent company instead yields 4,518 projects across the three countries in the preliminary audit. I choose the investing-company identifier because the row explicitly records that decision-maker and no ownership-time crosswalk establishes when subsidiaries shared control. The smaller number alone does not prove this choice closer to Park's definition.
+
+The unit in the raw file is a recorded investment project. The analysis expands each retained project into one row per alternative destination. The event unit remains the project; the uncertainty cluster is the investing company. Thus project count, expanded row count, company count, and destination count answer different questions.
+
+```{r}
+#| label: sample-table
+s<-read_csv('output/sample_final.csv',show_col_types=FALSE)
+kable(s %>% transmute(Period=ifelse(post==0,'2014–2016','2017–2019'),Projects=projects,Firms=firms,Alternatives=rows,`Chosen hosts`=chosen_hosts,`Candidate union`=candidates),caption='Reconstructed Japanese/Korean sample. Alternative rows repeat project information; firm counts can overlap across periods.')
+```
+
+Complete-case restrictions retain 1,489 projects. The primary choice sets use 77 distinct eligible hosts in each period, with yearly availability varying. The code exports the precise year-country list to `output/choice_countries.csv`; it never hard-codes 81 to match the article. Covariate joins use ISO country codes and years. The OECD file contains three patent authorities; the primary filter uses only PCT. WDI (World Bank) supplies current-international-dollar PPP GDP, current-US-dollar income per person, real GDP growth, and R&D/GDP. No interpolation fills gaps. These exclusions favor countries with more complete statistical reporting and change the population to which even descriptive claims apply.
+
+```{r}
+#| label: missing-table
+miss<-read_csv('output/missingness.csv',show_col_types=FALSE)
+miss$variable<-c('Chinese project share','GDP PPP (log)','Income per person (log)','GDP growth','PCT patent applications (log)','R&D intensity (log)','Legal system index (log)','Capital account openness')[match(miss$variable,c('share','lgdp','lpc','growth','lpat','lrd','llegal','kaopen'))]
+kable(miss,col.names=c('Measure','Unavailable country-years'),caption='Unavailable or nonfinite transformed values among WDI country-years in 2014–2019 before complete-case restriction. Counts overlap across variables and cannot be added to obtain project exclusions.')
+```
+
+The unit of missingness in this table is a country-year, not a project. The source's absence of an R&D or patent observation cannot establish an economic zero. When the actual chosen country fails the eligibility rule, the program drops the entire project; it does not leave an invalid stratum containing only unchosen alternatives. Input checksums and the package session record accompany the outputs.
+
+# 7. The reconstruction does not reproduce the period pattern
+
+```{r}
+#| label: comparison-table
+focal<-filter(tab,variable=='share')
+kable(data.frame(Period=focal$period,`Park coefficient`=c(-.025,-.480),`Park SE`=c(.140,.153),`Reconstruction coefficient`=round(focal$beta,3),`Reconstruction firm SE`=round(focal$se_cluster,3),check.names=FALSE),caption='Table 3 comparison. Park reports 1,319/1,308 projects; this reconstruction uses 705/784. Differences in sample construction and variable measurement limit direct comparisons of coefficient magnitudes.')
+```
+
+In my explicitly defined zero-to-one scale, adding ten percentage points to a destination's Chinese share multiplies its odds relative to any unchanged destination by `r fmt(focal$ratio[1])` before 2017 and `r fmt(focal$ratio[2])` afterward. The firm-cluster intervals are [`r fmt(focal$lower[1])`, `r fmt(focal$upper[1])`] and [`r fmt(focal$lower[2])`, `r fmt(focal$upper[2])`]. These represent approximately 29% lower relative odds before 2017 and 12% higher relative odds afterward; the latter interval also permits moderately lower odds. An odds multiplier is not a percentage-point change in the probability of choosing a country. For initial probability $p$ and multiplier $m$, the new probability would be $mp/(1-p+mp)$ if only that country's index changed. The ten-point exposure comparison is a common scale for interpretation, not a claim that every destination supports such a change.
+
+```{r}
+#| label: all-coefficients
+wide<-tab %>% mutate(result=paste0(fmt(ratio),' [',fmt(lower),', ',fmt(upper),']')) %>% select(contrast,period,result) %>% tidyr::pivot_wider(names_from=period,values_from=result)
+kable(wide,col.names=c('Destination contrast','2014–2016','2017–2019'),caption='Interpretation of every main-model coefficient: relative choice-odds multiplier and 95% firm-cluster normal interval. Each contrast changes one listed dimension in the additive index; it is not an experimentally identified effect.')
+```
+
+Ten percent larger GDP corresponds to approximately 10% and 8% higher relative odds in the two periods. Ten percent higher income per person corresponds to roughly 2% and 2.5% lower relative odds, conditional on the market-size and other terms. One percentage point more growth corresponds to essentially unchanged odds before 2017 and about 1% higher odds afterward, with broad uncertainty. Ten percent more inventor patent applications corresponds to roughly 2% and 1% lower odds once the other technology and market dimensions enter; this is not evidence that innovation itself repels investors. Ten percent more R&D intensity corresponds to about 1% and 2% higher odds. Ten percent higher legal-system scores corresponds to about 9% and 11% higher odds. A one-unit KAOPEN difference corresponds to about 12% and 13% higher odds; a unit is a statistical-index increment, not one policy reform. Ten percent more capital distance corresponds to less than 1% higher odds in both periods. The confidence intervals in the table convey which directions and magnitudes remain compatible with each working comparison.
+
+Earlier recorded investment corresponds to relative odds about 6.3 and 11.6 times as large. This strong association plausibly reflects familiarity and persistent destination attractiveness, and it can also reflect omitted firm characteristics. The historical variable equals zero for about 44% of chosen destinations before 2017 and 29% afterward, so it does not perfectly predict chosen destinations here. Park's corresponding coefficients exceed 22, implying extraordinarily large multipliers for a binary change. That deserves verification of coding and convergence, but the coefficient alone cannot establish that Park included future information. Park (2026) does not provide enough information to resolve this discrepancy.
+
+# 8. Why the results can differ
+
+First, enterprise identity changes both sample membership and prior experience. Source plus investing-company name yields 2,570 eligible projects across all three source countries, while source plus parent company yields 4,518. Neither reproduces 4,020. Parent aggregation can add subsidiaries with activity in only one period individually and recode their prior experience. A temporal ownership crosswalk and Park's exact identifiers would determine which comparison is appropriate.
+
+Second, the alternative set and missing-value rules alter both the observations and the likelihood denominator. An incomplete host-year removes potential competitors; a missing chosen host removes the project itself. Matching Park's 61 realized hosts or maximum of 81 alternatives is insufficient unless the identities and year-specific eligibility also match.
+
+Third, the article does not document transformations, patent authority, index vintage, or the Chinese-share denominator in enough detail for exact reconstruction. I use a PCT series and raw KAOPEN with positive-value logarithms for other terms. Different series and data revisions can change relative country positions. Chinese-share scaling alone can change numerical coefficients, while different activity or source-country denominators can change the underlying comparison.
+
+Fourth, the historical indicator depends on a 2003 left boundary, company names, and month-level timing. Park's very large history coefficients suggest that this variable may dominate the model differently. I cannot explain that difference by choosing a coding rule solely because it produces a similarly large coefficient. The 971 identical rows also need external verification; I preserve and flag them rather than silently resolving their meaning. The present evidence therefore identifies several plausible discrepancies but does not attribute the replication gap to any single one.
+
+# 9. Extensions that answer specific methodological questions
+
+I make three targeted additions. Park (2026, Table 7, Column 3) also estimates a pooled model that interacts Chinese FDI with the Trump-period indicator. However, his specification allows only the Chinese FDI coefficient to vary across periods. I extend this approach by allowing all ten coefficients to vary across periods. First, I directly estimate the period difference instead of comparing whether separate intervals exclude zero. I fit
+$$V_{nj}=\mathbf X_{nj}'\boldsymbol\beta+Post_n\mathbf X_{nj}'\boldsymbol\delta.$$
+Here $\mathbf X$ contains all ten terms in Section 4. Every slope can change, and a period main effect cancels within each project. This is a reparameterization of the split models, with joint firm scores preserving cross-period covariance. It measures a descriptive slope difference, not a difference-in-differences treatment effect. Changes in unobserved utility scale could also affect comparisons between logit coefficients across periods.
+
+Second, I replace $S_{jt}$ with $S_{j,t-1}$ while retaining exactly the same projects and candidates for the corresponding contemporary comparison. This asks whether the sign depends on same-year co-determination. I separately omit $History_{nj}$ from the Section 4 index to see how much of the exposure relationship depends on the familiarity comparison. This changes the estimand, not merely precision. Neither exercise demonstrates sufficient adjustment for unmeasured confounding.
+
+Third, I conduct a known-truth simulation to examine interval coverage. I randomly select 60 firms with at least two projects during 2017–2019, retaining their full choice sets, and fix their observed covariates. I use the fitted contribution of all non-share terms as a known offset $a_{nj}$. The simulation's one-dimensional model is
+$$p_{nj}(b)=\frac{\exp(a_{nj}+bS_{jt})}{\sum_k\exp(a_{nk}+bS_{kt})},\quad b_0=0.$$
+Treating the offset as known deliberately removes nuisance estimation; the exercise evaluates a submodel, not all ten estimated parameters. I compare independent projects with a strong within-firm dependence scenario. For each project I generate
+$$U_n=\Phi\{\sqrt{\rho}Z_{f(n)}+\sqrt{1-\rho}Z_n\},\quad \rho\in\{0,0.8\},$$
+with independent standard-normal draws for firms and projects, then use $U_n$ to select a country through its cumulative choice probabilities in ISO-code order. Each $U_n$ remains marginally uniform, preserving the stated individual probabilities. The correlation parameter refers to latent normal variables, not a correlation of binary destinations. The ordering and dependence strength are transparent stress-test choices, not estimates of actual corporate behavior.
+
+For each of 500 repetitions per scenario, numerical root finding solves the scalar likelihood score. I compare inverse-information intervals with intervals using the sum of firm-level squared scores divided by squared information. Both use the normal multiplier 1.96 without a finite-cluster correction. I report failures, bias, RMSE, coverage, interval width, and false exclusion of the true zero. This simulation assesses whether the realized Type I error rate matches the nominal 5% level. I do not permute geopolitical exposure because the research supplies no random assignment rule. This simulation does not test power under nonzero truth or the coverage of the full firm bootstrap; those remain extensions beyond the implemented assessment.
+
+# 10. What the extensions show
+
+The fully interacted model estimates a post-minus-pre share-slope change of `r fmt(ct$change)` with firm-cluster interval [`r fmt(ct$lower)`, `r fmt(ct$upper)`]. This positive change conflicts with a strengthening of the negative association under this reconstruction. Shared companies make the cross-period covariance relevant; subtracting two coefficients while ignoring that covariance is unnecessary. The estimate does not establish that geopolitics caused the change.
+
+```{r}
+#| label: bootstrap-table
+kable(read_csv('output/bootstrap_intervals.csv',show_col_types=FALSE),digits=3,row.names=FALSE,caption='Firm pairs bootstrap: 199 attempted resamples; percentile intervals in coefficient units for the raw zero-to-one Chinese share. Firms retain their projects across both periods.')
+```
+
+The bootstrap intervals quantify sensitivity to which recorded firm portfolios recur. They do not quantify uncertainty about whether an investing-company name denotes the correct enterprise or whether an excluded country belonged in the choice set.
+
+```{r}
+#| label: timing-table
+et<-a$extensions %>% mutate(multiplier=exp(.1*beta),lower=exp(.1*(beta-1.96*se)),upper=exp(.1*(beta+1.96*se)))
+kable(et %>% mutate(Period=ifelse(post==0,'2014–2016','2017–2019'),Comparison=recode(spec,current_common='Current share',lagged_common='Lagged share',without_prior='Omit history')) %>% select(Period,Comparison,projects,multiplier,lower,upper),col.names=c('Period','Comparison','Projects','Odds ratio','Lower','Upper'),digits=3,row.names=FALSE,caption='Sensitivity of relative choice odds to a ten-percentage-point share difference. Post=0 denotes 2014–2016; post=1 denotes 2017–2019. Current and lagged comparisons use identical observations and alternatives.')
+```
+
+The lagged-share coefficients correspond to odds multipliers about 0.66 before 2017 and 1.16 afterward. Removing earlier investment yields about 0.66 and 1.08. Thus neither of these particular choices restores Park's period pattern. All comparisons retain 705 and 784 projects, so sample replacement does not explain these shifts. Lagging does not remove persistent destination attractiveness; omitting history allows familiarity and related omitted differences to contribute to the share slope. These are bounded sensitivity checks, not proof that all relevant alternatives have received adequate adjustment.
+
+```{r}
+#| label: simulation-table
+sim<-read_csv('output/simulation_summary.csv',show_col_types=FALSE)
+kable(sim %>% select(rho,method,coverage,type1,mcse),col.names=c('Dependence','Procedure','Coverage','False exclusion','MCSE'),digits=3,row.names=FALSE,caption='Known-zero simulation, 500 repetitions per dependence scenario. Coverage is the fraction of nominal 95% intervals containing zero; Type I is the fraction excluding zero. MCSE describes simulation error in coverage, not uncertainty in an empirical coefficient.')
+```
+
+All 1,000 simulated datasets produced finite estimates. In the independent and correlated scenarios, bias is `r fmt(sim$bias[1])` and `r fmt(sim$bias[3])`, and RMSE is `r fmt(sim$rmse[1])` and `r fmt(sim$rmse[3])` in raw-share coefficient units. Mean interval widths are `r fmt(sim$mean_width[1])` and `r fmt(sim$mean_width[2])` for the independent scenario, and `r fmt(sim$mean_width[3])` and `r fmt(sim$mean_width[4])` under dependence, listing model-based then firm intervals. The simulation retains `r sim$firms[1]` firms and `r sim$projects[1]` projects. In the independent scenario, inverse-information coverage is `r fmt(100*sim$coverage[1],1)`%, whereas the uncorrected firm sandwich covers only `r fmt(100*sim$coverage[2],1)`%. Under strong within-firm dependence, their coverage is `r fmt(100*sim$coverage[3],1)`% and `r fmt(100*sim$coverage[4],1)`%. The firm sandwich therefore does not deliver its nominal promise in this finite design, even though it permits within-firm dependence asymptotically. A finite-cluster correction or a carefully assessed bootstrap could improve it, but that improvement requires further verification. I treat the empirical normal intervals as provisional. The independent-project scenario is the benchmark in which the scalar likelihood story holds. The correlated scenario keeps the marginal choice model correct while breaking its independent-product justification. Comparing coverage across the two scenarios allows me to examine how within-firm dependence affects each inference procedure while keeping the true share coefficient fixed at zero. With 500 repetitions, a coverage estimate near 0.95 has Monte Carlo standard error about 0.010, so small deviations from 0.95 need restraint. In the dependent scenario, a short model-based interval can reflect overconfidence rather than more information. The firm procedure may still miss its nominal coverage with only 60 independent firms and uneven project counts. The results apply only to the stated offset, country order, and copula; they do not validate the real data's causal assumptions or the absence of shared shocks across firms.
+
+# 11. What I learned and what I would change
+
+The substantive conclusion is limited but clear: these reconstructed Japanese/Korean data do not reproduce Table 3's shift toward a more negative Chinese-presence association. That finding survives the two implemented timing/history modifications. The failure is informative because the complete script exposes the enterprise, denominator, history, and alternative-set definitions needed to evaluate the comparison. It is not a demonstration that firms never avoided geopolitical exposure.
+
+The statistical lesson is that neither a sophisticated choice model nor a clustered standard error supplies the research design. The model summarizes how destinations compare after specified attributes enter an index. The bootstrap needs a firm-level repetition story; the normal approximation needs enough independent clusters; the likelihood needs a defensible joint distribution. Simulations can test their promises under specified conditions but cannot verify the missing geopolitical counterfactual.
+
+If I conducted the study today, I would first obtain the author's frozen analysis data and source code, exact candidate sets, variable transformations, and ownership identifiers. I would resolve duplicate records and historical company-name changes before extending the model. I would then separate source countries and activities, inspect common support and influential firms/hosts, and evaluate shared host-year shocks. These additional checks remain outside the scope of the current analysis. A stronger causal study would need a defensible source of variation in geopolitical exposure, a timing argument, and evidence addressing alternative simultaneous changes. More regressors alone would not provide those elements.
+
+# 12. Code Appendix and GitHub Repository
+
+The complete replication code and instructions for reproducing the analysis are available in the [GitHub repository](https://github.com/wychen0908/PS530-Final-Project-Weiyu) (https://github.com/wychen0908/PS530-Final-Project-Weiyu).
+
+```{r}
+#| label: complete-code-appendix
+#| results: asis
+for(path in c('run_all.R','replication.R','simulation.R','audit_identity.R')){
+ cat('\n\n### ',path,'\n\n```r\n',paste(readLines(path),collapse='\n'),'\n```\n',sep='')
+}
+```
+
+# 13. References
+
+Chinn, Menzie D., and Hiro Ito. 2006. “What Matters for Financial Development? Capital Controls, Institutions, and Interactions.” *Journal of Development Economics* 81(1): 163–192. (https://web.pdx.edu/~ito/Chinn-Ito_website.htm).
+
+Financial Times. fDi Markets. Cross-border Greenfield Investment Database. Project-level data covering 2003–2020. https://www.fdimarkets.com/
+
+Fraser Institute. Economic Freedom of the World. EFW Ratings Dataset. https://www.efotw.org/dataset/  
+
+Mayer, Thierry, and Soledad Zignago. 2011. “Notes on CEPII's Distances Measures: The GeoDist Database.” CEPII Working Paper No. 2011-25.
+
+OECD. Patents by Technology. OECD Data Explorer. https://data-explorer.oecd.org/ 
+
+Park, Jinhyuck Joseph. 2026. “Geopolitical rivalry and FDI location choice: evidence of strategic avoidance among Chinese, Japanese, and Korean firms during the first Trump era.” *Asia and the Global Economy* 6: 100137. (https://doi.org/10.1016/j.aglobe.2026.100137).
+
+Therneau, Terry M. 2026. *A Package for Survival Analysis in R*. R package version 3.8-6. https://CRAN.R-project.org/package=survival.
+
+World Bank. World Development Indicators. World Bank DataBank. https://databank.worldbank.org/source/world-development-indicators 
